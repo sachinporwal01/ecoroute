@@ -1,7 +1,7 @@
 {
-  "name": "ecorouteb2b",
+  "name": "ecoroute",
   "version": "1.0.0",
-  "description": "EcoRoute B2B - Physics-Aware Fleet Eco-Routing Platform",
+  "description": "EcoRoute - Physics-Aware Fleet Eco-Routing Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,7 +9,6 @@
   },
   "keywords": [
     "ecoroute",
-    "b2b",
     "green-logistics",
     "fleet-management",
     "ev-routing",

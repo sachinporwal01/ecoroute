@@ -1095,7 +1095,7 @@
           <span id="sliderValueDisplay" style="font-size: 16px; font-weight: 800; color: #059669; font-family: monospace;">550 kg</span>
         </div>
         <p style="font-size: 11px; color: #64748b; margin-bottom: 12px;">
-          Adjust the total weight of parcels loaded at Govindpura Depot Hub.
+          Adjust the total weight of parcels loaded at Vijay Nagar Logistics Hub.
         </p>
         <input type="range" id="payloadSlider" min="50" max="1000" step="25" value="550" oninput="onPayloadSliderChange(this.value)" style="width: 100%; accent-color: #059669; cursor: pointer;">
         
@@ -1112,7 +1112,7 @@
           ⚡ Live Physics Engine Recalculation
         </div>
         <div style="font-size: 12px; color: #15803d; line-height: 1.4;" id="physicsImpactText">
-          Standard Route will burn extra gravity power on Shyamla Hills. EcoRoute saves <strong>25.2% emissions</strong> (0.97 kg CO₂) by shedding cargo before ascending.
+          Standard Route will burn extra gravity power on Ralamandal Peak. EcoRoute saves <strong>25.2% emissions</strong> (0.97 kg CO₂) by shedding cargo before ascending.
         </div>
       </div>
 
@@ -1144,26 +1144,26 @@
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
         <div style="background: #fff1f2; padding: 12px; border-radius: 12px; border: 1px solid #fecdd3;">
           <div style="font-size: 11px; color: #e11d48; font-weight: 700;">Standard Route</div>
-          <div style="font-size: 20px; font-weight: 800; color: #881337;" class="mono">3.85 kg CO₂</div>
+          <div style="font-size: 20px; font-weight: 800; color: #881337;" class="mono" id="esgBaseCo2">3.85 kg CO₂</div>
         </div>
         <div style="background: #ecfdf5; padding: 12px; border-radius: 12px; border: 1px solid #a7f3d0;">
           <div style="font-size: 11px; color: #059669; font-weight: 700;">EcoRoute Path</div>
-          <div style="font-size: 20px; font-weight: 800; color: #065f46;" class="mono">2.88 kg CO₂</div>
+          <div style="font-size: 20px; font-weight: 800; color: #065f46;" class="mono" id="esgEcoCo2">2.88 kg CO₂</div>
         </div>
       </div>
 
       <div style="font-size: 12px; background: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 16px; line-height: 1.8;">
         <div style="display: flex; justify-content: space-between;">
           <span style="color: #64748b;">Net Carbon Saved:</span>
-          <strong style="color: #059669;" class="mono">0.97 kg (-25.2%)</strong>
+          <strong style="color: #059669;" class="mono" id="esgNetCarbon">0.97 kg (-25.2%)</strong>
         </div>
         <div style="display: flex; justify-content: space-between;">
           <span style="color: #64748b;">Fuel/Power Cost Saved:</span>
-          <strong style="color: #0f172a;" class="mono">₹145.00</strong>
+          <strong style="color: #0f172a;" class="mono" id="esgCostSaved">₹145.00</strong>
         </div>
         <div style="display: flex; justify-content: space-between;">
           <span style="color: #64748b;">Driver Incentive Share:</span>
-          <strong style="color: #d97706;" class="mono">₹29.00</strong>
+          <strong style="color: #d97706;" class="mono" id="esgDriverShare">₹29.00</strong>
         </div>
       </div>
 
@@ -2203,6 +2203,15 @@
       if (redeemBtnDriver) redeemBtnDriver.innerText = `Redeem +₹${Math.round(activeDriverBonusRate)}`;
       const driverCashText = document.getElementById('driverCashSummary');
       if (driverCashText) driverCashText.innerHTML = `💰 <strong>Cash in pocket:</strong> Taking this route puts ₹${Math.round(activeDriverBonusRate)} directly into your UPI wallet every trip!`;
+      // 8. Update ESG Modal Dynamic Metrics
+      const esgBaseCo2 = document.getElementById('esgBaseCo2');
+      if (esgBaseCo2) esgBaseCo2.innerText = `${baseCo2} kg CO₂`;
+      const esgEcoCo2 = document.getElementById('esgEcoCo2');
+      if (esgEcoCo2) esgEcoCo2.innerText = `${ecoCo2} kg CO₂`;
+      const esgNetCarbon = document.getElementById('esgNetCarbon');
+      if (esgNetCarbon) esgNetCarbon.innerText = `${netSavedCo2} kg (-${savingsPct}%)`;
+      const esgCostSaved = document.getElementById('esgCostSaved');
+      if (esgCostSaved) esgCostSaved.innerText = `₹${rupeesSaved}.00`;
       const esgDriverShare = document.getElementById('esgDriverShare');
       if (esgDriverShare) esgDriverShare.innerText = `₹${driverBonus}`;
     }
@@ -2211,19 +2220,31 @@
     function closeESGModal() { document.getElementById('esgModal').classList.add('hidden'); }
 
     function downloadESGReport() {
+      const v = VEHICLE_CATALOG[selectedVehicleKey] || { name: "EV 3-Wheeler Cargo", licensePlate: "MP-09-EA-4012" };
+      const s = ROUTE_ORIGINS[selectedOriginKey] || { short: "Vijay Nagar" };
+      const e = ROUTE_DESTINATIONS[selectedDestinationKey] || { short: "Ralamandal Peak" };
+      const tableBase = document.getElementById('tableBaseCo2');
+      const tableEco = document.getElementById('tableEcoCo2');
+      const tableNet = document.getElementById('tableNetCo2');
+      const tableSaved = document.getElementById('tableNetCost');
+      
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
         pilot: "Indore EcoRoute Live Pilot",
         city: "Indore, Madhya Pradesh",
-        vehicle: "MP-09-EA-4012 (EV 3-Wheeler)",
-        baseline_co2: "3.85 kg",
-        ecoroute_co2: "2.88 kg",
-        co2_reduction: "-25.2%",
-        rupees_saved: 145,
-        driver_bonus: 29
+        route: `${s.short} to ${e.short}`,
+        vehicle: `${v.licensePlate || 'MP-09-EA-4012'} (${v.name})`,
+        initial_payload_kg: configuredInitialPayload,
+        baseline_co2: tableBase ? tableBase.innerText : "3.85 kg CO₂",
+        ecoroute_co2: tableEco ? tableEco.innerText : "2.88 kg CO₂",
+        co2_reduction: tableNet ? tableNet.innerText : "-25.2%",
+        rupees_saved: tableSaved ? tableSaved.innerText : "₹145 Saved",
+        driver_bonus: `₹${activeDriverBonusRate.toFixed(2)}`,
+        sebi_brsr_compliant: true,
+        audit_timestamp: new Date().toISOString()
       }, null, 2));
       const a = document.createElement('a');
       a.href = dataStr;
-      a.download = "EcoRoute_Indore_Audit.json";
+      a.download = `EcoRoute_Indore_Audit_${v.id || 'EV'}.json`;
       a.click();
     }
 

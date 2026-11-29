@@ -1,16 +1,16 @@
-# 🌱 EcoRoute B2B: Physics-Driven Fleet Eco-Routing Platform
+# 🌱 EcoRoute: Physics-Driven Fleet Eco-Routing Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Indore Testbed](https://img.shields.io/badge/Testbed-Indore%2C%20MP-blue.svg)](#indore-topological-testbed)
 [![Zero Dependencies](https://img.shields.io/badge/Frontend-Vanilla%20JS%20%2B%20Tailwind-orange.svg)](#features)
 
-> **EcoRoute B2B** is an intelligent, physics-aware routing and fleet dispatch platform for commercial urban logistics. Unlike conventional GPS routing that minimizes only travel time or distance, EcoRoute formulates route sequencing around **energy physics**: vehicle mass, cargo weight decay across drop-offs, Digital Elevation Models (DEM), regenerative braking, and signal congestion.
+> **EcoRoute** is an intelligent, physics-aware routing and fleet dispatch platform for commercial urban logistics. Unlike conventional GPS routing that minimizes only travel time or distance, EcoRoute formulates route sequencing around **energy physics**: vehicle mass, cargo weight decay across drop-offs, Digital Elevation Models (DEM), regenerative braking, and signal congestion.
 
 ---
 
 ## 🚀 Key Highlights
 
-- **Dynamic Mass Decay Optimization**: Sequences heavy cargo deliveries *before* steep hill climbs (e.g., Shyamla Hills / Idgah Hills), drastically reducing uphill energy expenditure.
+- **Dynamic Mass Decay Optimization**: Sequences heavy cargo deliveries *before* steep hill climbs (e.g., Ralamandal Peak / Pitreshwar Hanuman Ridge), drastically reducing uphill energy expenditure.
 - **Regenerative Braking Integration**: Quantifies EV energy recapture on downhill segments to credit battery reserves.
 - **Dual Persona Architecture**:
   - **Fleet Manager Dashboard**: Fleet-wide telemetry, ESG carbon audit ledgers, fuel/electricity cost savings, live dispatch matrix.
@@ -36,7 +36,7 @@ Where:
 ## 🛠️ Project Structure
 
 ```bash
-ecorouteb2b/
+ecoroute/
 ├── index.html        # Complete client-side interactive web application
 ├── 404.html          # Fallback router for single-page hosting (GitHub Pages & Vercel)
 ├── public/           # Static hosting directory
@@ -62,8 +62,8 @@ Simply double-click `index.html` or open it with any web browser. The entire app
 ### Option 2: Run with Node.js
 ```bash
 # Clone the repository
-git clone https://github.com/sachinporwal01/ecorouteb2b.git
-cd ecorouteb2b
+git clone https://github.com/sachinporwal01/ecoroute.git
+cd ecoroute
 
 # Start local server
 npm start
@@ -76,7 +76,7 @@ Then navigate to `http://localhost:3000` in your browser.
 ## 🌐 Deployment
 
 ### Vercel
-EcoRoute B2B is pre-configured with `vercel.json` and multi-directory static fallbacks:
+EcoRoute is pre-configured with `vercel.json` and multi-directory static fallbacks:
 ```bash
 npx vercel --prod
 ```
@@ -85,7 +85,7 @@ npx vercel --prod
 1. Go to repository **Settings** &rarr; **Pages**.
 2. Under **Build and deployment**, select **Deploy from a branch**.
 3. Choose branch `main` and folder `/ (root)`, then click **Save**.
-4. Access at `https://sachinporwal01.github.io/ecorouteb2b/`.
+4. Access at `https://sachinporwal01.github.io/ecoroute/`.
 
 ---
 
