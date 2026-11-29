@@ -1,13 +1,21 @@
 {
   "name": "ecoroute",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "EcoRoute - Physics-Aware Fleet Eco-Routing Platform",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "build": "echo 'Static build ready'"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs"
+  "keywords": [
+    "ecoroute",
+    "green-logistics",
+    "fleet-management",
+    "ev-routing",
+    "physics-engine",
+    "sustainability",
+    "indore"
+  ],
+  "author": "sachinporwal01",
+  "license": "MIT"
 }
