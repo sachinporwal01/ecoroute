@@ -1,19 +1,19 @@
 {
-  "name": "ecoroute",
+  "name": "ecorouteb2b",
   "version": "1.0.0",
-  "description": "EcoRoute - Physics-Aware Fleet Eco-Routing Platform",
+  "description": "EcoRoute B2B - Physics-Aware Fleet Eco-Routing Platform",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build": "echo 'Static build ready'"
+    "build": "node -e \"const fs=require('fs'); if(!fs.existsSync('dist')) fs.mkdirSync('dist'); fs.copyFileSync('index.html', 'dist/index.html'); fs.copyFileSync('index.html', 'dist/404.html'); console.log('Build complete');\""
   },
   "keywords": [
     "ecoroute",
+    "b2b",
     "green-logistics",
     "fleet-management",
     "ev-routing",
     "physics-engine",
-    "sustainability",
     "indore"
   ],
   "author": "sachinporwal01",

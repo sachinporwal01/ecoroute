@@ -1,10 +1,10 @@
-# 🌱 EcoRoute: Physics-Driven Fleet Eco-Routing Platform
+# 🌱 EcoRoute B2B: Physics-Driven Fleet Eco-Routing Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 [![Indore Testbed](https://img.shields.io/badge/Testbed-Indore%2C%20MP-blue.svg)](#indore-topological-testbed)
 [![Zero Dependencies](https://img.shields.io/badge/Frontend-Vanilla%20JS%20%2B%20Tailwind-orange.svg)](#features)
 
-> **EcoRoute** is an intelligent, physics-aware routing and fleet dispatch platform for urban logistics. Unlike conventional GPS routing that minimizes only travel time or distance, EcoRoute formulates route sequencing around **energy physics**: vehicle mass, cargo weight decay across drop-offs, Digital Elevation Models (DEM), regenerative braking, and signal congestion.
+> **EcoRoute B2B** is an intelligent, physics-aware routing and fleet dispatch platform for commercial urban logistics. Unlike conventional GPS routing that minimizes only travel time or distance, EcoRoute formulates route sequencing around **energy physics**: vehicle mass, cargo weight decay across drop-offs, Digital Elevation Models (DEM), regenerative braking, and signal congestion.
 
 ---
 
@@ -33,23 +33,20 @@ Where:
 
 ---
 
-## 📸 Screenshots & Architecture
-
-| Fleet Manager Overview | Driver In-Cab HUD |
-| :---: | :---: |
-| High-level ESG metrics, cost reductions, live vehicle telemetry | Turn-by-turn guidance, elevation profile, eco-incentives |
-
----
-
 ## 🛠️ Project Structure
 
 ```bash
-ecoroute/
+ecorouteb2b/
 ├── index.html        # Complete client-side interactive web application
-├── public/
-│   └── index.html    # Static deployment copy
+├── 404.html          # Fallback router for single-page hosting (GitHub Pages & Vercel)
+├── public/           # Static hosting directory
+│   ├── index.html
+│   └── 404.html
+├── dist/             # Build output directory
+│   ├── index.html
+│   └── 404.html
 ├── server.js         # Optional Node.js physics engine simulation server
-├── package.json      # Project manifest and scripts
+├── package.json      # Project manifest and cross-platform build scripts
 ├── vercel.json       # Vercel deployment configuration
 ├── .gitignore        # Git ignore rules
 └── README.md         # Documentation
@@ -65,8 +62,8 @@ Simply double-click `index.html` or open it with any web browser. The entire app
 ### Option 2: Run with Node.js
 ```bash
 # Clone the repository
-git clone https://github.com/sachinporwal01/ecoroute.git
-cd ecoroute
+git clone https://github.com/sachinporwal01/ecorouteb2b.git
+cd ecorouteb2b
 
 # Start local server
 npm start
@@ -79,7 +76,7 @@ Then navigate to `http://localhost:3000` in your browser.
 ## 🌐 Deployment
 
 ### Vercel
-EcoRoute is pre-configured with `vercel.json` for zero-configuration deployment on Vercel:
+EcoRoute B2B is pre-configured with `vercel.json` and multi-directory static fallbacks:
 ```bash
 npx vercel --prod
 ```
@@ -88,6 +85,7 @@ npx vercel --prod
 1. Go to repository **Settings** &rarr; **Pages**.
 2. Under **Build and deployment**, select **Deploy from a branch**.
 3. Choose branch `main` and folder `/ (root)`, then click **Save**.
+4. Access at `https://sachinporwal01.github.io/ecorouteb2b/`.
 
 ---
 
@@ -101,3 +99,4 @@ npx vercel --prod
 
 ## 📄 License
 This project is licensed under the [MIT License](LICENSE).
+
