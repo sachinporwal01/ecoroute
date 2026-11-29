@@ -10,6 +10,8 @@
 
 ## 🚀 Key Highlights
 
+- **SLA-Aware Express / Emergency Mode (NEW)**: Modular mode switcher allowing commercial drivers to toggle between `🌱 Eco-Saver` (energy optimization) and `🚨 Express / Urgent` (strict fastest ETA for time-critical medicines/cold-chain or client deadlines, with passive ESG carbon tracking).
+- **Smart SLA Cap (`max_delay_mins`)**: Option to set maximum allowable delay over fastest route (e.g. at most 2 mins slower), selecting the lowest-energy route strictly obeying the deadline buffer.
 - **Dynamic Mass Decay Optimization**: Sequences heavy cargo deliveries *before* steep hill climbs (e.g., Ralamandal Peak / Pitreshwar Hanuman Ridge), drastically reducing uphill energy expenditure.
 - **Regenerative Braking Integration**: Quantifies EV energy recapture on downhill segments to credit battery reserves.
 - **Dual Persona Architecture**:
@@ -37,17 +39,26 @@ Where:
 
 ```bash
 ecoroute/
-├── index.html        # Complete client-side interactive web application
+├── index.html        # Complete client-side interactive web application with SLA Mode Switcher
 ├── 404.html          # Fallback router for single-page hosting (GitHub Pages & Vercel)
+├── backend/          # FastAPI + NetworkX Routing Microservice
+│   ├── main.py       # Modular route engine (mode="eco" | "express", max_delay_mins)
+│   └── requirements.txt
+├── frontend/         # Plug-and-Play React + Tailwind + Leaflet Components
+│   └── components/
+│       └── SLAModeSwitcher.jsx  # Modular mode pill + status banner + polyline style helper
 ├── public/           # Static hosting directory
 │   ├── index.html
 │   └── 404.html
 ├── dist/             # Build output directory
 │   ├── index.html
 │   └── 404.html
-├── server.js         # Optional Node.js physics engine simulation server
+├── server.js         # Node.js physics engine simulation server (supports ?mode=express)
 ├── package.json      # Project manifest and cross-platform build scripts
 ├── vercel.json       # Vercel deployment configuration
+├── .gitignore        # Git ignore rules
+└── README.md         # Documentation
+```
 ├── .gitignore        # Git ignore rules
 └── README.md         # Documentation
 ```

@@ -385,6 +385,16 @@
         </button>
       </div>
 
+      <!-- SLA-AWARE ROUTING MODE SWITCHER (🌱 Eco-Saver vs 🚨 Express / Urgent) -->
+      <div id="slaModeSwitcher" style="background: #f1f5f9; padding: 4px; border-radius: 12px; display: flex; align-items: center; border: 1px solid #cbd5e1; gap: 2px;">
+        <button id="slaBtnEco" onclick="setRoutingMode('eco')" title="Standard Eco Mode: Lowest energy & emissions" style="padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; border: none; background: #059669; color: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 5px; transition: all 0.2s;">
+          <span>🌱</span> Eco-Saver
+        </button>
+        <button id="slaBtnExpress" onclick="setRoutingMode('express')" title="Express SLA Mode: Fastest ETA for time-critical parcels" style="padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; background: transparent; color: #64748b; display: flex; align-items: center; gap: 5px; transition: all 0.2s;">
+          <span>🚨</span> Express / Urgent
+        </button>
+      </div>
+
       <!-- Vehicle & Route Buttons (Fleet Manager Header Actions) -->
       <div id="fleetHeaderActions" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
         <!-- Location Picker Button -->
@@ -440,6 +450,21 @@
 
     </div>
   </header>
+
+  <!-- COMPACT EXPRESS SLA STATUS BANNER -->
+  <div id="expressSlaBanner" style="display: none; background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 18px; margin: 12px auto 0 auto; max-width: 1280px; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 1px 3px rgba(245, 158, 11, 0.1);">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span style="font-size: 20px;">⚡</span>
+      <div>
+        <strong style="font-size: 13px; color: #92400e;">Express SLA Mode Active:</strong>
+        <span style="font-size: 12px; color: #b45309; margin-left: 4px;">Prioritizing fastest arrival over fuel savings (CO₂ still logged for ESG compliance).</span>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span style="font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; padding: 3px 9px; border-radius: 6px; border: 1px solid #fcd34d;">Fastest ETA Prioritized</span>
+      <button onclick="setRoutingMode('eco')" style="background: #ffffff; border: 1px solid #d97706; color: #b45309; padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">Switch to Eco</button>
+    </div>
+  </div>
 
   <!-- ======================== DRIVER MODE CONTAINER (BEGINNER FRIENDLY) ======================== -->
   <div id="driverModeView" class="container" style="display: none; max-width: 960px;">
@@ -569,7 +594,7 @@
         <span>📍 Indore Live Terrain & Route Map</span>
         <div class="map-legend">
           <div class="legend-item"><span class="dot-base"></span> Standard Path</div>
-          <div class="legend-item"><span class="dot-eco"></span> EcoRoute Path</div>
+          <div class="legend-item"><span id="legendEcoDot" class="dot-eco"></span> <span id="legendEcoText">EcoRoute Path</span></div>
         </div>
       </div>
 
@@ -1191,6 +1216,67 @@
     let activeStartKey = "vijay_nagar";
     let activeEndKey = "ralamandal";
 
+    // SLA-Aware Express / Emergency Mode State (Plug-and-play addition)
+    let currentRoutingMode = 'eco'; // 'eco' (default) | 'express'
+    let maxDelayMins = null;
+
+    function setRoutingMode(mode, maxDelay = null) {
+      currentRoutingMode = mode;
+      maxDelayMins = maxDelay;
+
+      const btnEco = document.getElementById('slaBtnEco');
+      const btnExpress = document.getElementById('slaBtnExpress');
+      const banner = document.getElementById('expressSlaBanner');
+      const ecoPath = document.getElementById('ecoPathSvg');
+      const legendDot = document.getElementById('legendEcoDot');
+      const legendText = document.getElementById('legendEcoText');
+
+      if (mode === 'express') {
+        if (btnEco) {
+          btnEco.style.background = 'transparent';
+          btnEco.style.color = '#64748b';
+          btnEco.style.boxShadow = 'none';
+        }
+        if (btnExpress) {
+          btnExpress.style.background = '#ea580c';
+          btnExpress.style.color = '#ffffff';
+          btnExpress.style.boxShadow = '0 2px 6px rgba(234, 88, 12, 0.35)';
+        }
+        if (banner) banner.style.display = 'flex';
+        // Render polyline in urgent amber/orange accent color with distinct dashed style
+        if (ecoPath) {
+          ecoPath.setAttribute('stroke', '#ea580c');
+          ecoPath.setAttribute('stroke-width', '5.5');
+          ecoPath.setAttribute('stroke-dasharray', '8,4');
+        }
+        if (legendDot) legendDot.style.background = '#ea580c';
+        if (legendText) legendText.innerText = 'Express SLA Path (Fastest)';
+      } else {
+        if (btnEco) {
+          btnEco.style.background = '#059669';
+          btnEco.style.color = '#ffffff';
+          btnEco.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+        }
+        if (btnExpress) {
+          btnExpress.style.background = 'transparent';
+          btnExpress.style.color = '#64748b';
+          btnExpress.style.boxShadow = 'none';
+        }
+        if (banner) banner.style.display = 'none';
+        // Reset to standard green EcoRoute
+        if (ecoPath) {
+          ecoPath.setAttribute('stroke', '#059669');
+          ecoPath.setAttribute('stroke-width', '5');
+          ecoPath.removeAttribute('stroke-dasharray');
+        }
+        if (legendDot) legendDot.style.background = '#059669';
+        if (legendText) legendText.innerText = 'EcoRoute Path (Physics-Aware)';
+      }
+
+      // Re-evaluate dashboard metrics without breaking existing calculation logic
+      recalculateDashboardMetrics(VEHICLE_CATALOG[selectedVehicleKey], configuredInitialPayload);
+    }
+
     // Mode Switching: Fleet Manager vs Driver Mode
     function switchAppMode(mode) {
       currentAppMode = mode;
@@ -1645,7 +1731,18 @@
       // Standard path cuts straight uphill
       const baseD = `M ${start.x} ${start.y} L ${end.x} ${end.y} L 340 330 L 260 210 L 380 180 L 460 220`;
       
-      if (ecoPath) ecoPath.setAttribute('d', ecoD);
+      if (ecoPath) {
+        ecoPath.setAttribute('d', ecoD);
+        if (currentRoutingMode === 'express') {
+          ecoPath.setAttribute('stroke', '#ea580c');
+          ecoPath.setAttribute('stroke-width', '5.5');
+          ecoPath.setAttribute('stroke-dasharray', '8,4');
+        } else {
+          ecoPath.setAttribute('stroke', '#059669');
+          ecoPath.setAttribute('stroke-width', '5');
+          ecoPath.removeAttribute('stroke-dasharray');
+        }
+      }
       if (basePath) basePath.setAttribute('d', baseD);
     }
 
@@ -2086,6 +2183,8 @@
       // Regenerative recovery kWh
       let regenKwh = v.hasRegen ? (e.regenPotential * (1 + (loadKg / v.maxPayload) * 0.25)).toFixed(2) : "0.00";
 
+      const isExpress = (currentRoutingMode === 'express');
+
       // 1. Standard Route Scoreboard Card
       const cardBaseVal = document.getElementById('topCardBaseCo2') || document.querySelector('.card-base .card-val');
       if (cardBaseVal) cardBaseVal.innerHTML = `${baseCo2} <span style="font-size: 14px; font-weight: 500;">kg CO₂</span>`;
@@ -2096,12 +2195,22 @@
           : `⏱ ${baseMinutes} mins • Traverses central traffic corridors with ${v.name} fully loaded (${loadKg} kg)`;
       }
 
-      // 2. EcoRoute Scoreboard Card
+      // 2. EcoRoute Scoreboard Card (Express SLA-Aware)
       const cardEcoVal = document.getElementById('topCardEcoCo2') || document.querySelector('.card-eco .card-val');
-      if (cardEcoVal) cardEcoVal.innerHTML = `${ecoCo2} <span style="font-size: 14px; font-weight: 500;">kg CO₂</span>`;
+      if (cardEcoVal) {
+        if (isExpress) {
+          cardEcoVal.innerHTML = `${baseMinutes} <span style="font-size: 14px; font-weight: 500;">mins (Fastest)</span>`;
+        } else {
+          cardEcoVal.innerHTML = `${ecoCo2} <span style="font-size: 14px; font-weight: 500;">kg CO₂</span>`;
+        }
+      }
       const cardEcoSub = document.getElementById('topCardEcoSub') || document.querySelector('.card-eco .card-sub');
       if (cardEcoSub) {
-        cardEcoSub.innerHTML = `⏱ ${ecoMinutes} mins • <strong>-${savingsPct}% Carbon (-${netSavedCo2} kg)</strong> for just +2 mins!`;
+        if (isExpress) {
+          cardEcoSub.innerHTML = `⏱ <strong>${baseMinutes} mins (Fastest ETA)</strong> • <span style="color: #fef08a;">Express SLA Active</span> (CO₂ passively tracked: ${baseCo2} kg)`;
+        } else {
+          cardEcoSub.innerHTML = `⏱ ${ecoMinutes} mins • <strong>-${savingsPct}% Carbon (-${netSavedCo2} kg)</strong> for just +2 mins!`;
+        }
       }
 
       // 3. Trip Savings Scoreboard Card
@@ -2232,6 +2341,8 @@
         pilot: "Indore EcoRoute Live Pilot",
         city: "Indore, Madhya Pradesh",
         route: `${s.short} to ${e.short}`,
+        routing_mode: currentRoutingMode,
+        sla_priority_active: (currentRoutingMode === 'express'),
         vehicle: `${v.licensePlate || 'MP-09-EA-4012'} (${v.name})`,
         initial_payload_kg: configuredInitialPayload,
         baseline_co2: tableBase ? tableBase.innerText : "3.85 kg CO₂",

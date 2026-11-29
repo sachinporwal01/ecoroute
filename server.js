@@ -84,9 +84,16 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // API endpoint for Route Physics Calculation
-  if (req.url === '/api/calculate-routes') {
+  const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  const pathname = parsedUrl.pathname;
+  const mode = parsedUrl.searchParams.get('mode') || 'eco';
+  const maxDelayMins = parsedUrl.searchParams.get('max_delay_mins');
+
+  // API endpoint for Route Physics & SLA-Aware Calculation
+  if (pathname === '/api/calculate-routes' || pathname === '/api/route') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
+    const isExpress = (mode === 'express');
+
     const baseline = {
       name: "Standard Shortest-Time Router",
       origin: "Vijay Nagar Logistics Hub",
@@ -100,27 +107,38 @@ const server = http.createServer((req, res) => {
     };
 
     const ecoRoute = {
-      name: "EcoRoute Physics-Aware Engine",
+      name: isExpress ? "Express / Emergency SLA Router" : "EcoRoute Physics-Aware Engine",
       origin: "Vijay Nagar Logistics Hub",
       destination: "Ralamandal Peak",
-      travelTimeMins: 24,
-      co2Kg: 2.88,
-      energyKwh: 3.20,
-      costInr: 145,
-      savingsInr: 145,
-      co2SavingsPct: "25.2%",
-      driverEcoBonusInr: 29.0,
+      travelTimeMins: isExpress ? 20 : 24,
+      co2Kg: isExpress ? 3.75 : 2.88,
+      energyKwh: isExpress ? 4.60 : 3.20,
+      costInr: isExpress ? 280 : 145,
+      savingsInr: isExpress ? 10 : 145,
+      co2SavingsPct: isExpress ? "2.6%" : "25.2%",
+      driverEcoBonusInr: isExpress ? 5.0 : 29.0,
       massProfile: [550, 430, 360, 220, 120, 60, 0],
-      inclineSequenceReasoning: "Climbs Ralamandal Peak last after 490kg of cargo is delivered across flat Palasia and Rajwada corridors"
+      inclineSequenceReasoning: isExpress
+        ? "Fastest direct travel time prioritized for SLA deadline compliance (passive CO2 tracking active)"
+        : "Climbs Ralamandal Peak last after 490kg of cargo is delivered across flat Palasia and Rajwada corridors"
     };
 
-    res.end(JSON.stringify({ baseline, ecoRoute, graph: INDORE_GRAPH }));
+    res.end(JSON.stringify({
+      mode: mode,
+      sla_priority_active: isExpress,
+      max_delay_mins: maxDelayMins ? parseFloat(maxDelayMins) : null,
+      sla_status_banner: isExpress
+        ? "Express SLA Mode Active: Prioritizing fastest arrival over fuel savings (CO2 still logged)."
+        : "Standard Eco-Saver Active: Optimizing route for lowest energy, topography incline avoidance & maximum regen.",
+      baseline,
+      ecoRoute,
+      graph: INDORE_GRAPH
+    }));
     return;
   }
 
   // Serve static files
-  let reqPath = req.url.split('?')[0];
-  let safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, '');
+  let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
   let filePath = path.join(__dirname, safePath === '/' ? 'index.html' : safePath);
 
   fs.readFile(filePath, (err, data) => {
